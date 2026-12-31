@@ -121,10 +121,10 @@ export default class EditBook extends Component {
 
     console.log(book);
 
+    this.setState({ saving: true, error: '' });
     axios.post('https://sujata-book-list.onrender.com/books/update/' + this.props.match.params.id, book)
-      .then(res => console.log(res.data));
-
-    window.location = '/';
+      .then(() => this.props.history.push('/'))
+      .catch(() => this.setState({ saving: false, error: 'Could not update the book. Please try again.' }));
   }
 
   render() {
@@ -206,7 +206,8 @@ export default class EditBook extends Component {
         </div>
 
         <div className="form-group">
-          <input type="submit" value="Edit Book Log" className="btn btn-primary" />
+          {this.state.error && <p role="alert">{this.state.error}</p>}
+          <input disabled={this.state.saving} type="submit" value="Edit Book Log" className="btn btn-primary" />
         </div>
       </form>
     </div>

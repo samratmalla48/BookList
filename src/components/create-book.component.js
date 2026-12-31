@@ -102,37 +102,19 @@ export default class CreateBook extends Component {
   onSubmit(e) {
     e.preventDefault();
 
-    const book = {
-      authorname: this.state.authorname,
-      categoryname: this.state.categoryname,
-      description: this.state.description,
-      bookname: this.state.bookname,
-      duration: this.state.duration,
-      date: this.state.date,
-      image: this.state.image,
+    if (!this.state.date || !this.state.image) {
+      this.setState({ error: 'Choose a publication date and image.' });
+      return;
     }
-
-    const formData = new FormData();
-    formData.append('authorname',this.state.authorname)
-    formData.append('categoryname',this.state.categoryname)
-    formData.append('description',this.state.description)
-    formData.append('bookname',this.state.bookname)
-    formData.append('duration',this.state.duration)
-    formData.append('date',this.state.date)
-    formData.append('image',this.state.image)
-
-    const config = {
-      headers: {
-        'content-type': 'multipart/form-data',
-      },
-    };
-
-    console.log(book.image);
-
-    axios.post('https://sujata-book-list.onrender.com/books/add', formData,config)
-      .then(res => console.log(res.data));
-
-    window.location = '/';
+    const data = new FormData();
+    for (const field of ['authorname', 'categoryname', 'description', 'bookname', 'duration', 'image']) {
+      data.append(field, this.state[field]);
+    }
+    data.append('date', this.state.date.toISOString());
+    this.setState({ saving: true, error: '' });
+    axios.post('https://sujata-book-list.onrender.com/books/add', data)
+      .then(() => this.props.history.push('/'))
+      .catch(() => this.setState({ saving: false, error: 'Could not save the book. Please try again.' }));
   }
 
   render() {
@@ -195,7 +177,7 @@ export default class CreateBook extends Component {
         
         <div className="form-group"> 
           <label>Image: </label>
-          <input  type="file"
+          <input  type="file" required
            
               name="image"
               className="form-control"
@@ -223,7 +205,8 @@ export default class CreateBook extends Component {
         </div>
 
         <div className="form-group">
-          <input type="submit" value="Create Book Log" className="btn btn-primary" />
+          {this.state.error && <p role="alert">{this.state.error}</p>}
+          <input disabled={this.state.saving} type="submit" value="Create Book Log" className="btn btn-primary" />
         </div>
       </form>
     </div>
