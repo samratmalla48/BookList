@@ -2,7 +2,7 @@ const router = require('express').Router();
 const multer  = require('multer');
 // const upload = multer({ dest: 'uploads/' });
 
-const { v4 : uuidv4 } = require('uuid');
+const { randomUUID } = require('crypto');
 const path = require("path");
 let Book = require('../models/book.model');
 
@@ -13,17 +13,15 @@ router.route('/').get((req, res) => {
     .catch(err => res.status(400).json('Error: ' + err));
 });
 var storage = multer.diskStorage({   
-  destination: function(req, file, cb) { 
-     cb(null, './uploads');    
-  }, 
-  filename: function (req, file, cb) { 
-     cb(null , file.originalname);   
+  destination: path.join(__dirname, '..', 'uploads'),
+  filename: function (req, file, cb) {
+     cb(null, randomUUID() + path.extname(file.originalname));   
   }
 });
 
 var upload = multer({ storage: storage });
 router.route('/add').post(upload.single("image"), (req, res) => {
-  console.log(req.file);
+  if (!req.file) return res.status(400).json('A book image is required.');
   const authorname = req.body.authorname;
   const categoryname = req.body.categoryname;
   const description = req.body.description;
